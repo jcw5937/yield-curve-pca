@@ -5,6 +5,35 @@ Two connected analyses of U.S. Treasury yields, all built on public FRED data:
 1. **[A PCA decomposition](#question)** (`yield_curve_pca.ipynb`): daily moves across nine maturities look complicated, but a few factors drive almost all of them. PCA recovers those factors, interprets them, and shows how they behaved around recessions and the 2022–23 Fed hiking cycle.
 2. **[A recession forecasting model](#can-ml-beat-the-yield-curve-at-predicting-recessions-not-really-and-heres-why)** (`recession_model.ipynb`): a walk-forward test of whether the yield curve, with or without machine learning, can predict a recession 12 months ahead.
 
+## Repository layout
+
+```
+yield-curve-pca/
+├── README.md                 # This file: question, method and results for both parts
+├── requirements.txt          # Python packages
+├── fetch_data.py             # Part 1 data: daily yields, fed funds, recession flag → data/yields.csv, data/context.csv
+├── yield_curve_pca.ipynb     # Part 1 analysis: PCA on daily yield changes
+├── fetch_monthly.py          # Part 2 data: monthly yields and macro series → data/monthly.csv
+├── recession_model.ipynb     # Part 2 analysis: walk-forward recession model
+├── data/                     # Downloaded FRED CSVs (re-created by the fetch scripts)
+└── figures/                  # Charts saved by the notebooks and embedded below
+```
+
+### How to read it
+
+1. **Start here.** Each part's *Results* section below gives the findings and key charts in a few minutes.
+2. **Part 1: `yield_curve_pca.ipynb`.** Read top to bottom. Each step has a short markdown explanation before the code: cleaning, exploring the curve, PCA, interpreting the factors, factor history, the 2022–23 hiking cycle, and a stability check. It ends with findings and limitations.
+3. **Part 2: `recession_model.ipynb`.** Builds on Part 1's ideas. Read it in this order:
+   - features and label;
+   - the **leakage checks**, which prove no feature uses future data;
+   - the walk-forward loop with purging;
+   - evaluation (AUC, Brier score, per-recession warnings);
+   - the 2020 and 2022–24 case studies;
+   - feature importance and findings.
+4. **The fetch scripts** are short and only download data. Read them if you want to see where each series comes from. `fetch_monthly.py` reuses the download function in `fetch_data.py`.
+
+To reproduce everything from scratch, see [How to run](#how-to-run) at the end.
+
 ## Question
 
 How many independent factors drive daily Treasury yield changes, what do they represent, and are they stable over time?
