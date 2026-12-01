@@ -38,29 +38,29 @@ The analysis runs from January 2000, covering the 2001, 2008–09 and 2020 reces
 ### Three factors explain 95% of daily yield moves
 Level, slope, and curvature together explain **95.3%** of the variance in daily Treasury yield changes (level alone: 75.3%).
 
-![Factor loadings](images/loadings.png)
+![Factor loadings](figures/factor_loadings.png)
+
 *Level moves all maturities together; slope moves the short and long ends in opposite directions; curvature moves the 2Y "belly" against the ends.*
 
 ### The curve inverted for two years without a recession
 The 10Y–3M spread stayed inverted from **October 2022 to December 2024** (low of −1.89 points), unlike the inversions before 2008 and 2020.
 
-![10Y minus 3M spread](images/spread.png)
+![10Y minus 3M spread](figures/spread.png)
+
 *Gray bands are NBER recessions.*
 
 ### The factors track real market events
 The cumulative slope factor tracks the 10Y–3M spread (r = **0.93**). It jumps in 2008 and 2020 as the Fed cut short rates, and collapses in 2022–23 as hikes flattened the curve.
 
-![Cumulative factors](images/cumulative_factors.png)
+![Cumulative factors](figures/cumulative_factors.png)
 
 ### 2022–23 was a bear flattener
 Level rose sharply while slope fell: 3M yields went from 0.32% to 5.55% vs. 1.72% to 3.97% for the 10Y.
 
-![Hiking cycle](images/hiking_cycle.png)
+![Hiking cycle](figures/hiking_cycle.png)
 
 ### Stability
 Level is nearly identical across 2006–2016 and 2016–2026 (cosine similarity **0.99**); slope and curvature keep their shape but shift (**0.83**).
-
-*(Add 2–3 key charts here: variance explained, factor loadings, cumulative factors.)*
 
 ## Limitations
 
