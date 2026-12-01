@@ -69,13 +69,70 @@ Level is nearly identical across 2006–2016 and 2016–2026 (cosine similarity 
 - Near-zero rates (2009–2015, 2020–2021) pinned the short end, muting short-maturity moves.
 - Descriptive, not predictive: it explains how the curve moves, not where it will go.
 
+---
+
+# Follow-up: Can the Yield Curve Predict Recessions?
+
+The PCA above is descriptive. This follow-up asks a predictive question: using only information available each month, how well can the yield curve predict whether the U.S. will be in a recession **12 months later**, and does machine learning beat the classic one-variable model? The setup matches the New York Fed's well-known recession model.
+
+## Data and design
+
+- **Data (monthly, FRED, July 1969 – October 2026):** Treasury yields `TB3MS`, `GS1`, `GS3`, `GS5`, `GS7`, `GS10`; NBER recession flag `USREC`; `FEDFUNDS`, `UNRATE`, `CPIAUCSL`. Downloaded by `fetch_monthly.py`.
+- **Target:** 1 if the U.S. is in recession in month *t*+12.
+- **Features known at month *t*:**
+  - 10Y–3M spread, its 6- and 12-month change, and its lowest value in the past 12 months.
+  - Level, slope and curvature from a PCA refit inside each training window.
+  - Fed funds rate and its 12-month change.
+  - Unemployment and a Sahm-rule gap, lagged one month for release timing.
+  - Year-over-year CPI inflation, lagged one month.
+- **Models:** an inversion rule (no ML), logistic regression on the spread (the NY Fed approach), logistic regression on all features, and shallow gradient boosting.
+- **No look-ahead:**
+  - **Walk-forward test:** train on everything up to year *N*, predict year *N*+1, roll forward. This gives out-of-sample forecasts for 1988–2026.
+  - **Purging:** the last 12 months of each training window are dropped, because their labels weren't known yet.
+  - **Automated checks:** the notebook fails if any feature uses future data.
+
+## Results
+
+Out-of-sample forecasts, January 1988 – October 2025 (454 months, 4 recessions):
+
+| Model | ROC AUC | Brier score | False alarms (30% line) |
+|---|---|---|---|
+| Inversion rule | **0.80** | 0.200 | 1 |
+| Logistic (spread) | 0.76 | **0.082** | 1 |
+| Logistic (all features) | 0.68 | 0.116 | 4 |
+| Gradient boosting | 0.71 | 0.107 | 6 |
+| *Always predict the base rate* | – | 0.079 | – |
+
+- **The simple models were hard to beat.** Extra features and gradient boosting lowered AUC and multiplied false alarms. With only 8 recessions to learn from, more flexible models found patterns that didn't repeat.
+- **Every model warned before all four recessions.** The spread-only model gave 14, 8, 17 and 10 months of warning before 1990, 2001, 2008 and 2020. The 2020 warning came from the 2019 inversion, not any knowledge of a pandemic.
+- **2022–24 was a confident miss.** All models peaked at 75–89% in spring 2023, and no recession followed. That single episode takes the spread model's Brier score from 0.068 (better than the base rate) on forecasts to 2021, to 0.082 (slightly worse) on the full sample.
+- **Live forecast:** with the spread back near +1 point, the models put the chance of recession in October 2027 at 5–10%.
+
+![Out-of-sample recession probabilities](figures/recession_probability.png)
+
+*Each probability is plotted at the month it predicts, so a good model rises inside the gray recession bands.*
+
+![2022–24 false alarm](figures/false_alarm_2023.png)
+
+*The deepest inversion since the early 1980s and the fastest hikes in decades drove the forecasts up. The labor market softened (the Sahm gap briefly hit 0.57 in September 2024) but no recession followed.*
+
+![ROC curves](figures/roc_curves.png)
+
+## Limitations
+
+- Only 8 recessions in the full sample and 4 in the test period, so metrics are noisy and one episode can swing them.
+- NBER announces recessions months after they start, so in real time training labels arrive later than this test assumes.
+- Unemployment and CPI are today's revised values, not as first published (ALFRED vintages would fix this).
+- Hyperparameters were fixed in advance, not tuned, to avoid fitting the test period.
+
 ## How to run
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python fetch_data.py
+python fetch_data.py             # daily data for the PCA
+python fetch_monthly.py          # monthly data for the recession model
 ```
 
-Then open `yield_curve_pca.ipynb` and run all cells.
+Then open `yield_curve_pca.ipynb` and `recession_model.ipynb` and run all cells.
