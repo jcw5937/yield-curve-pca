@@ -1,6 +1,9 @@
-# What Drives the Treasury Yield Curve? A PCA Decomposition
+# What Drives the Treasury Yield Curve, and Can It Predict Recessions?
 
-Daily moves in U.S. Treasury yields across nine maturities look complicated, but a few factors drive almost all of them. This project uses principal component analysis (PCA) to recover those factors, interpret them, and see how they behaved around recessions and the 2022–23 Fed hiking cycle.
+Two connected analyses of U.S. Treasury yields, all built on public FRED data:
+
+1. **[A PCA decomposition](#question)** (`yield_curve_pca.ipynb`): daily moves across nine maturities look complicated, but a few factors drive almost all of them. PCA recovers those factors, interprets them, and shows how they behaved around recessions and the 2022–23 Fed hiking cycle.
+2. **[A recession forecasting model](#follow-up-can-the-yield-curve-predict-recessions)** (`recession_model.ipynb`): a walk-forward test of whether the yield curve, with or without machine learning, can predict a recession 12 months ahead.
 
 ## Question
 
@@ -16,7 +19,7 @@ All from [FRED](https://fred.stlouisfed.org/), downloaded by `fetch_data.py` (no
 | DFF | Effective federal funds rate |
 | USRECD | NBER recession indicator (daily) |
 
-The analysis runs from January 2000, covering the 2001, 2008–09 and 2020 recessions. The Treasury did not issue 30-year bonds from 2002 to 2006; FRED fills those years with Treasury's estimated 30-year yield.
+The analysis runs from March 2006 to November 2026 (5,191 trading days), covering the 2008–09 and 2020 recessions. It starts in 2006 because the Treasury did not issue 30-year bonds from 2002 to 2006: FRED fills those years with Treasury estimates, so starting in 2006 keeps every yield in the sample a market yield.
 
 ## Method
 
@@ -64,7 +67,7 @@ Level is nearly identical across 2006–2016 and 2016–2026 (cosine similarity 
 
 ## Limitations
 
-- 30-year yields for 2002–2006 are Treasury estimates, not market yields, because the bond wasn't issued then.
+- Starting in 2006 (to avoid the estimated 2002–06 30-year yields) leaves out the 2001 recession.
 - PCA is linear and assumes a constant covariance structure; volatility regimes (2008, 2020) shift it.
 - Near-zero rates (2009–2015, 2020–2021) pinned the short end, muting short-maturity moves.
 - Descriptive, not predictive: it explains how the curve moves, not where it will go.
