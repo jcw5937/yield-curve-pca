@@ -3,7 +3,7 @@
 Two connected analyses of U.S. Treasury yields, all built on public FRED data:
 
 1. **[A PCA decomposition](#question)** (`yield_curve_pca.ipynb`): daily moves across nine maturities look complicated, but a few factors drive almost all of them. PCA recovers those factors, interprets them, and shows how they behaved around recessions and the 2022–23 Fed hiking cycle.
-2. **[A recession forecasting model](#follow-up-can-the-yield-curve-predict-recessions)** (`recession_model.ipynb`): a walk-forward test of whether the yield curve, with or without machine learning, can predict a recession 12 months ahead.
+2. **[A recession forecasting model](#can-ml-beat-the-yield-curve-at-predicting-recessions-not-really-and-heres-why)** (`recession_model.ipynb`): a walk-forward test of whether the yield curve, with or without machine learning, can predict a recession 12 months ahead.
 
 ## Question
 
@@ -46,7 +46,7 @@ Level, slope, and curvature together explain **95.3%** of the variance in daily 
 *Level moves all maturities together; slope moves the short and long ends in opposite directions; curvature moves the 2Y "belly" against the ends.*
 
 ### The curve inverted for two years without a recession
-The 10Y–3M spread stayed inverted from **October 2022 to December 2024** (low of −1.89 points), unlike the inversions before 2008 and 2020.
+The 10Y–3M spread stayed inverted from **October 2022 to December 2024** (low of −1.89 points), unlike the inversions before 2008 and 2020. It dipped briefly below zero again several times in 2025, but never deeper than −0.27.
 
 ![10Y minus 3M spread](figures/spread.png)
 
@@ -74,7 +74,7 @@ Level is nearly identical across 2006–2016 and 2016–2026 (cosine similarity 
 
 ---
 
-# Follow-up: Can the Yield Curve Predict Recessions?
+# Can ML Beat the Yield Curve at Predicting Recessions? Not Really, and Here's Why
 
 The PCA above is descriptive. This follow-up asks a predictive question: using only information available each month, how well can the yield curve predict whether the U.S. will be in a recession **12 months later**, and does machine learning beat the classic one-variable model? The setup matches the New York Fed's well-known recession model.
 
@@ -84,7 +84,7 @@ The PCA above is descriptive. This follow-up asks a predictive question: using o
 - **Target:** 1 if the U.S. is in recession in month *t*+12.
 - **Features known at month *t*:**
   - 10Y–3M spread, its 6- and 12-month change, and its lowest value in the past 12 months.
-  - Level, slope and curvature from a PCA refit inside each training window.
+  - Level, slope and curvature from a PCA refit inside each training window. Unlike the daily PCA above, which uses yield *changes* to study how the curve moves, this PCA uses yield *levels*, because recession risk depends on the curve's current shape.
   - Fed funds rate and its 12-month change.
   - Unemployment and a Sahm-rule gap, lagged one month for release timing.
   - Year-over-year CPI inflation, lagged one month.
