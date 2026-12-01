@@ -73,7 +73,11 @@ def main() -> None:
         print("Context series:")
         context = fetch_group(CONTEXT_SERIES)
     except requests.RequestException as err:
-        sys.exit(f"Download failed: {err}\nCheck your internet connection and try again.")
+        sys.exit(
+            f"Download failed: {err}\n"
+            "Check your connection. If it persists, FRED may be rejecting the request: "
+            "it drops connections from some User-Agent headers, so don't set a custom one."
+        )
 
     yields.to_csv(DATA_DIR / "yields.csv")
     context.to_csv(DATA_DIR / "context.csv")
